@@ -34,7 +34,8 @@ sudo apt install -y ros-jazzy-ros-gz ros-jazzy-gz-ros2-control \
   ros-jazzy-ros2-control ros-jazzy-ros2-controllers \
   ros-jazzy-xacro ros-jazzy-joint-state-publisher-gui \
   ros-jazzy-moveit ros-jazzy-moveit-py ros-jazzy-pick-ik \
-  ros-jazzy-realsense2-description ros-jazzy-cv-bridge python3-opencv
+  ros-jazzy-realsense2-description ros-jazzy-cv-bridge python3-opencv \
+  ros-jazzy-navigation2 ros-jazzy-nav2-bringup ros-jazzy-slam-toolbox ros-jazzy-teleop-twist-keyboard
 
 echo "== 6. rosdep"
 [[ -f /etc/ros/rosdep/sources.list.d/20-default.list ]] || sudo rosdep init

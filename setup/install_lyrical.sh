@@ -34,7 +34,8 @@ sudo apt install -y ros-lyrical-ros-gz ros-lyrical-gz-ros2-control \
   ros-lyrical-ros2-control ros-lyrical-ros2-controllers \
   ros-lyrical-xacro ros-lyrical-joint-state-publisher-gui \
   ros-lyrical-moveit ros-lyrical-moveit-py ros-lyrical-pick-ik \
-  ros-lyrical-realsense2-description ros-lyrical-cv-bridge python3-opencv
+  ros-lyrical-realsense2-description ros-lyrical-cv-bridge python3-opencv \
+  ros-lyrical-navigation2 ros-lyrical-nav2-bringup ros-lyrical-slam-toolbox ros-lyrical-teleop-twist-keyboard
 
 echo "== 6. rosdep"
 [[ -f /etc/ros/rosdep/sources.list.d/20-default.list ]] || sudo rosdep init

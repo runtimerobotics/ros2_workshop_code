@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<!-- TurtleBot 3 Burger, modelled from its published specs (our own model, no upstream files):
+     138 x 178 x 192 mm, 1 kg, wheels 66 mm diameter 160 mm apart, rear ball caster,
+     LDS-01 lidar on top (360 samples, 5 Hz, 0.12-3.5 m), IMU on the control board.
+     Top speed 0.22 m/s and 2.84 rad/s.
+     Frames: base_footprint (on the floor, between the wheels) > base_link > base_scan, imu_link -->
+<robot name="tb3" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="common.xacro"/>
+  <xacro:include filename="gazebo.xacro"/>
+
+  <xacro:property name="wheel_radius" value="0.033"/>
+  <xacro:property name="wheel_separation" value="0.160"/>
+
+  <link name="base_footprint"/>
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0.010"/>
+  </joint>
+
+  <!-- body: four stacked plates around the electronics, drawn as one box -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="-0.032 0 0.070"/>
+      <geometry><box size="0.140 0.140 0.143"/></geometry>
+      <material name="dark"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.032 0 0.150"/>
+      <geometry><box size="0.142 0.142 0.004"/></geometry>
+      <material name="grey"/>
+    </visual>
+    <!-- LDS-01 housing; the lidar sees out from inside it -->
+    <visual>
+      <origin xyz="-0.032 0 0.172"/>
+      <geometry><cylinder radius="0.035" length="0.03"/></geometry>
+      <material name="green"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.032 0 0.080"/>
+      <geometry><box size="0.140 0.140 0.150"/></geometry>
+    </collision>
+    <xacro:box_inertia m="0.85" x="0.14" y="0.14" z="0.14" ox="-0.032" oz="0.07"/>
+  </link>
+
+  <xacro:wheel side="left" x="0" y="${wheel_separation/2}" z="0.023"
+               radius="${wheel_radius}" width="0.018" mass="0.03"/>
+  <xacro:wheel side="right" x="0" y="${-wheel_separation/2}" z="0.023"
+               radius="${wheel_radius}" width="0.018" mass="0.03"/>
+  <xacro:caster name="caster_back" x="-0.081" z="-0.005" radius="0.005"/>
+
+  <xacro:sensor_link name="base_scan" xyz="-0.032 0 0.182"/>
+  <xacro:sensor_link name="imu_link" xyz="-0.032 0 0.068"/>
+
+  <xacro:diff_drive_gazebo separation="${wheel_separation}" radius="${wheel_radius}"
+                           max_v="0.22" max_w="2.84" max_a="2.5" max_alpha="3.2"
+                           lidar_frame="base_scan" lidar_samples="360" lidar_rate="5"
+                           lidar_min="0.12" lidar_max="3.5"/>
+</robot>

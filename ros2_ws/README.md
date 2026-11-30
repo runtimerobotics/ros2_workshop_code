@@ -28,7 +28,7 @@ publishes the topic yet. Start the publisher first, or give the type:
 `ros2 topic echo /chatter std_msgs/msg/String`.
 
 To check everything at once, run `bash scripts/smoke_test.sh`. It runs each example below
-briefly and prints ✓ or ✗ for each one. Set `SKIP_SIM=1` to skip the 3-minute Gazebo run.
+briefly and prints ✓ or ✗ for each one. Set `SKIP_SIM=1` to skip the Gazebo runs (about 5 minutes).
 
 Contents:
 [demo_py](#demo_py-topics-services-actions-parameters) ·
@@ -42,6 +42,7 @@ Contents:
 [demo_arm_control](#demo_arm_control-ros2_control) ·
 [demo_arm_moveit](#demo_arm_moveit-motion-planning) ·
 [demo_arm_vision](#demo_arm_vision-opencv-and-pick-and-place) ·
+[demo_nav](#mobile-robots-turtlebot-3-and-4-with-nav2) ·
 [tests](#tests)
 
 ---
@@ -341,6 +342,43 @@ ros2 run rqt_image_view rqt_image_view /detections/image   # T3: the image with 
 The HSV ranges, box size, and tray pose are in `demo_arm_vision/config/params.yaml`.
 With a real D435, start the camera with
 `ros2 launch realsense2_camera rs_launch.py align_depth.enable:=true` instead of Gazebo.
+
+## Mobile robots: TurtleBot 3 and 4 with Nav2
+
+![TB4 driving to the warehouse office: Gazebo (left), RViz with the map, costmaps, AMCL particles and plan (right)](../docs/images/demo_nav.png)
+
+Our own models of TurtleBot 3 Burger (`tb3`) and TurtleBot 4 Standard (`tb4`) in two worlds
+(`house`, `warehouse`), with slam_toolbox, AMCL and Nav2. Every launch file takes
+`robot:=tb3|tb4 world:=house|warehouse headless:=true|false rviz:=true|false`.
+Details: `src/demo_nav/README.md`, and [lab 14](../labs/14_navigation.md).
+
+### `demo_nav_description` and `demo_nav_gazebo`: the robots in Gazebo
+
+```bash
+ros2 launch demo_nav_description display.launch.py robot:=tb4      # the model in RViz
+ros2 launch demo_nav_gazebo sim.launch.py rviz:=true                # T1: tb3 in the house
+ros2 launch demo_nav_gazebo sim.launch.py robot:=tb4 world:=warehouse
+ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p stamped:=true   # T2: drive
+ros2 topic hz /scan                                                 # T3: 5 Hz (tb3), 10 Hz (tb4)
+ros2 topic echo --once /odom --field pose.pose
+```
+
+### `demo_nav`: SLAM and navigation
+
+```bash
+# map by hand
+ros2 launch demo_nav slam.launch.py                                 # T1
+ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p stamped:=true   # T2
+ros2 run nav2_map_server map_saver_cli -f ~/my_map                  # T3: my_map.pgm + my_map.yaml
+
+# map while navigating: Nav2 Goal in RViz, a room at a time
+ros2 launch demo_nav slam_nav.launch.py robot:=tb4 world:=warehouse
+
+# navigate on a saved map with AMCL (default: the bundled map of the world)
+ros2 launch demo_nav nav.launch.py                                  # T1
+ros2 run demo_nav send_goal.py --ros-args -p x:=1.5 -p y:=2.5       # T2: goal succeeded
+ros2 launch demo_nav nav.launch.py map:=$HOME/my_map.yaml
+```
 
 ---
 

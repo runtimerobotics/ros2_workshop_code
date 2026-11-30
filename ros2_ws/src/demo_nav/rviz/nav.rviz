@@ -1,0 +1,105 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: nav2_rviz_plugins/Navigation 2
+    Name: Navigation 2
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Cell Size: 1.0
+      Plane Cell Count: 20
+      Value: false
+    - Class: rviz_default_plugins/Map
+      Name: Map
+      Topic:
+        Value: /map
+        Durability Policy: Transient Local
+      Color Scheme: map
+      Value: true
+    - Class: rviz_default_plugins/Map
+      Name: Global costmap
+      Topic:
+        Value: /global_costmap/costmap
+      Color Scheme: costmap
+      Alpha: 0.4
+      Value: true
+    - Class: rviz_default_plugins/Map
+      Name: Local costmap
+      Topic:
+        Value: /local_costmap/costmap
+      Color Scheme: costmap
+      Alpha: 0.6
+      Value: true
+    - Class: rviz_default_plugins/Path
+      Name: Global plan
+      Topic:
+        Value: /plan
+      Color: 50; 200; 255
+      Line Width: 0.03
+      Value: true
+    - Class: rviz_default_plugins/Path
+      Name: Local plan
+      Topic:
+        Value: /local_plan
+      Color: 255; 220; 0
+      Value: true
+    - Class: rviz_default_plugins/Polygon
+      Name: Footprint
+      Topic:
+        Value: /local_costmap/published_footprint
+      Color: 0; 255; 0
+      Value: true
+    - Class: nav2_rviz_plugins/ParticleCloud
+      Name: AMCL particles
+      Topic:
+        Value: /particle_cloud
+        Reliability Policy: Best Effort
+      Color: 0; 180; 0
+      Value: true
+    - Class: rviz_default_plugins/RobotModel
+      Name: RobotModel
+      Description Topic:
+        Value: /robot_description
+      Value: true
+    - Class: rviz_default_plugins/LaserScan
+      Name: Lidar
+      Topic:
+        Value: /scan
+        Reliability Policy: Best Effort
+      Size (m): 0.04
+      Color Transformer: FlatColor
+      Color: 255; 80; 160
+      Value: true
+    - Class: rviz_default_plugins/Pose
+      Name: Goal
+      Topic:
+        Value: /goal_pose
+      Shape: Arrow
+      Color: 255; 120; 0
+      Value: true
+  Global Options:
+    Fixed Frame: map
+    Background Color: 30; 34; 48
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/SetInitialPose
+      Topic:
+        Value: /initialpose
+    - Class: rviz_default_plugins/SetGoal
+      Topic:
+        Value: /goal_pose
+    - Class: nav2_rviz_plugins/GoalTool
+  Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Scale: 50
+      X: 0
+      Y: 0
+Window Geometry:
+  Height: 900
+  Width: 1500

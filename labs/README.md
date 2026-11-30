@@ -19,6 +19,7 @@ One page per hands-on block in the slides. Each lab lists its goal, the commands
 | 11 | [Find the boxes with OpenCV](11_vision.md) | 3 | `demo_arm_vision` |
 | 12 | [Pick and place](12_pick_and_place.md) | 3 | `demo_arm_vision` |
 | 13 | [Capstone](13_capstone.md) | 3 | everything |
+| 14 | [Map a world and navigate it with Nav2](14_navigation.md) | extra | `demo_nav`, `demo_nav_gazebo` |
 
 Every terminal needs ROS and the workspace sourced:
 

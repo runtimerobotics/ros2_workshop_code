@@ -1,0 +1,93 @@
+<?xml version="1.0"?>
+<!-- Building blocks shared by tb3 and tb4: materials, inertia, a drive wheel, a ball caster. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <material name="dark"><color rgba="0.15 0.15 0.15 1"/></material>
+  <material name="grey"><color rgba="0.55 0.55 0.58 1"/></material>
+  <material name="light"><color rgba="0.85 0.85 0.85 1"/></material>
+  <material name="green"><color rgba="0.25 0.6 0.35 1"/></material>
+
+  <xacro:macro name="box_inertia" params="m x y z ox:=0 oy:=0 oz:=0">
+    <inertial>
+      <origin xyz="${ox} ${oy} ${oz}"/>
+      <mass value="${m}"/>
+      <inertia ixx="${m*(y*y+z*z)/12}" ixy="0" ixz="0"
+               iyy="${m*(x*x+z*z)/12}" iyz="0" izz="${m*(x*x+y*y)/12}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- cylinder along z -->
+  <xacro:macro name="cylinder_inertia" params="m r h ox:=0 oy:=0 oz:=0 rpy:='0 0 0'">
+    <inertial>
+      <origin xyz="${ox} ${oy} ${oz}" rpy="${rpy}"/>
+      <mass value="${m}"/>
+      <inertia ixx="${m*(3*r*r+h*h)/12}" ixy="0" ixz="0"
+               iyy="${m*(3*r*r+h*h)/12}" iyz="0" izz="${m*r*r/2}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- Drive wheel on a continuous joint, axis +y: positive speed drives the robot forward. -->
+  <xacro:macro name="wheel" params="side x y z radius width mass">
+    <link name="wheel_${side}_link">
+      <visual>
+        <origin rpy="${-pi/2} 0 0"/>
+        <geometry><cylinder radius="${radius}" length="${width}"/></geometry>
+        <material name="dark"/>
+      </visual>
+      <!-- a sphere touches the floor at the middle of the tread; a cylinder touches at
+           its inner rim in Gazebo, the robot then turns faster than its odometry says -->
+      <collision>
+        <geometry><sphere radius="${radius}"/></geometry>
+      </collision>
+      <xacro:cylinder_inertia m="${mass}" r="${radius}" h="${width}" rpy="${-pi/2} 0 0"/>
+    </link>
+    <joint name="wheel_${side}_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="wheel_${side}_link"/>
+      <origin xyz="${x} ${y} ${z}"/>
+      <axis xyz="0 1 0"/>
+    </joint>
+    <gazebo reference="wheel_${side}_link">
+      <mu1>1.0</mu1>
+      <mu2>1.0</mu2>
+    </gazebo>
+  </xacro:macro>
+
+  <!-- Frictionless ball caster: carries weight, never steers. -->
+  <xacro:macro name="caster" params="name x z radius">
+    <link name="${name}_link">
+      <visual>
+        <geometry><sphere radius="${radius}"/></geometry>
+        <material name="grey"/>
+      </visual>
+      <collision>
+        <geometry><sphere radius="${radius}"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="0.01"/>
+        <inertia ixx="${0.4*0.01*radius*radius}" ixy="0" ixz="0"
+                 iyy="${0.4*0.01*radius*radius}" iyz="0" izz="${0.4*0.01*radius*radius}"/>
+      </inertial>
+    </link>
+    <joint name="${name}_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}_link"/>
+      <origin xyz="${x} 0 ${z}"/>
+    </joint>
+    <gazebo reference="${name}_link">
+      <mu1>0.0</mu1>
+      <mu2>0.0</mu2>
+    </gazebo>
+  </xacro:macro>
+
+  <!-- A sensor frame with an optional small visual. -->
+  <xacro:macro name="sensor_link" params="name xyz">
+    <link name="${name}"/>
+    <joint name="${name}_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}"/>
+      <origin xyz="${xyz}"/>
+    </joint>
+  </xacro:macro>
+
+</robot>

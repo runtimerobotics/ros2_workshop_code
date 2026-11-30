@@ -1,0 +1,81 @@
+<?xml version="1.0"?>
+<!-- TurtleBot 4 Standard, modelled from its published specs (our own model, no upstream files):
+     iRobot Create 3 base, 342 mm diameter, 351 mm tall with the sensor plates, 3.3 kg,
+     wheels 71.5 mm diameter 233 mm apart, front ball caster,
+     RPLIDAR A1 on the base (0.164-12 m, 10 Hz), IMU in the base.
+     Top speed 0.31 m/s and 1.9 rad/s. The OAK-D camera, bumper and dock are left out.
+     Frames: base_footprint (on the floor, between the wheels) > base_link > rplidar_link, imu_link -->
+<robot name="tb4" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="common.xacro"/>
+  <xacro:include filename="gazebo.xacro"/>
+
+  <xacro:property name="wheel_radius" value="0.03575"/>
+  <xacro:property name="wheel_separation" value="0.233"/>
+  <!-- the posts holding the plates sit 0.12 m from the lidar, inside its minimum range -->
+  <xacro:property name="post" value="${0.12*0.7071}"/>
+
+  <link name="base_footprint"/>
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0"/>
+  </joint>
+
+  <xacro:macro name="tb4_post" params="x y">
+    <visual>
+      <origin xyz="${x} ${y} 0.22"/>
+      <geometry><cylinder radius="0.006" length="0.25"/></geometry>
+      <material name="dark"/>
+    </visual>
+  </xacro:macro>
+
+  <link name="base_link">
+    <!-- Create 3 -->
+    <visual>
+      <origin xyz="0 0 0.055"/>
+      <geometry><cylinder radius="0.171" length="0.085"/></geometry>
+      <material name="light"/>
+    </visual>
+    <!-- RPLIDAR A1 -->
+    <visual>
+      <origin xyz="0 0 0.17"/>
+      <geometry><cylinder radius="0.035" length="0.04"/></geometry>
+      <material name="dark"/>
+    </visual>
+    <!-- middle and top plates on four posts -->
+    <visual>
+      <origin xyz="0 0 0.225"/>
+      <geometry><cylinder radius="0.16" length="0.006"/></geometry>
+      <material name="dark"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.345"/>
+      <geometry><cylinder radius="0.16" length="0.006"/></geometry>
+      <material name="dark"/>
+    </visual>
+    <xacro:tb4_post x="${post}" y="${post}"/>
+    <xacro:tb4_post x="${post}" y="${-post}"/>
+    <xacro:tb4_post x="${-post}" y="${post}"/>
+    <xacro:tb4_post x="${-post}" y="${-post}"/>
+    <collision>
+      <origin xyz="0 0 0.18"/>
+      <geometry><cylinder radius="0.171" length="0.335"/></geometry>
+    </collision>
+    <!-- centre of mass a little ahead of the wheels, over the front caster -->
+    <xacro:cylinder_inertia m="3.1" r="0.171" h="0.2" ox="0.02" oz="0.08"/>
+  </link>
+
+  <xacro:wheel side="left" x="0" y="${wheel_separation/2}" z="${wheel_radius}"
+               radius="${wheel_radius}" width="0.03" mass="0.1"/>
+  <xacro:wheel side="right" x="0" y="${-wheel_separation/2}" z="${wheel_radius}"
+               radius="${wheel_radius}" width="0.03" mass="0.1"/>
+  <xacro:caster name="caster_front" x="0.125" z="0.015" radius="0.015"/>
+
+  <xacro:sensor_link name="rplidar_link" xyz="0 0 0.18"/>
+  <xacro:sensor_link name="imu_link" xyz="0 0 0.05"/>
+
+  <xacro:diff_drive_gazebo separation="${wheel_separation}" radius="${wheel_radius}"
+                           max_v="0.31" max_w="1.9" max_a="1.0" max_alpha="3.0"
+                           lidar_frame="rplidar_link" lidar_samples="720" lidar_rate="10"
+                           lidar_min="0.164" lidar_max="12.0"/>
+</robot>

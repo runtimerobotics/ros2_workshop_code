@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run each example briefly and check its output. Used by CI; also handy after a change:
 #   source install/setup.bash && bash scripts/smoke_test.sh
-# Set SKIP_SIM=1 to leave out the Gazebo pick-and-place run (about 3 minutes).
+# Set SKIP_SIM=1 to leave out the Gazebo runs: pick and place, and Nav2 (about 5 minutes).
 set -u
 export QT_QPA_PLATFORM=offscreen RCUTILS_LOGGING_BUFFERED_STREAM=0 PYTHONUNBUFFERED=1
 pass=0; fail=0
@@ -57,6 +57,12 @@ if [[ "${SKIP_SIM:-0}" != 1 ]]; then
   echo "== Day 3: Gazebo, vision, and pick and place (headless)"
   expect "pick and place with vision" "pick and place finished" 400 \
     ros2 launch demo_arm_vision pick_place_demo.launch.py headless:=true rviz:=false start_delay:=30.0
+  cleanup; pkill -9 -f "[g]z sim" 2>/dev/null
+
+  echo "== Mobile robots: Nav2 with AMCL on the saved map (headless)"
+  bg 180 ros2 launch demo_nav nav.launch.py headless:=true rviz:=false; sleep 20
+  expect "tb3 drives from the hallway to the bedroom" "goal succeeded" 150 \
+    ros2 run demo_nav send_goal.py --ros-args -p x:=1.5 -p y:=2.5
   cleanup; pkill -9 -f "[g]z sim" 2>/dev/null
 fi
 

@@ -13,6 +13,8 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-reco
       ros-${ROS_DISTRO}-moveit ros-${ROS_DISTRO}-moveit-py ros-${ROS_DISTRO}-pick-ik \
       ros-${ROS_DISTRO}-realsense2-description \
       ros-${ROS_DISTRO}-cv-bridge python3-opencv \
+      ros-${ROS_DISTRO}-navigation2 ros-${ROS_DISTRO}-nav2-bringup ros-${ROS_DISTRO}-slam-toolbox \
+      ros-${ROS_DISTRO}-teleop-twist-keyboard \
       ros-${ROS_DISTRO}-rqt-image-view ros-${ROS_DISTRO}-tf2-tools \
     && rm -rf /var/lib/apt/lists/*
 
